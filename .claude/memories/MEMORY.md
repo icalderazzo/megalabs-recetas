@@ -1,0 +1,3 @@
+- [Ubicación de memorias](memory-location.md) — guardar memorias del proyecto en .claude/memories del repo
+- [Decisiones de alcance](scope-decisions.md) — ROI congresos fuera; valorización general sin ajustes manuales
+- [Fuentes y pendientes](data-sources-open-items.md) — CRM, QUBIA y maestro producto↔marca sin definir
