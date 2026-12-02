@@ -4,6 +4,8 @@ Versión 1 · diciembre 2026 · Diagrama: [arquitectura-etl-v1.excalidraw](arqui
 
 **Propuesta:** un ETL en Python que carga los CSV en una base **PostgreSQL** con tres capas (`raw` → `staging` → `curated`). Power BI lee solo la capa `curated`. Es tentativa: se revisa cuando lleguen los archivos de ejemplo.
 
+> **Revisión con los datos de ejemplo (diciembre 2026):** lo que aparece ~~tachado~~ es un supuesto que ya no aplica. Detalle de los datos en [diccionario-y-perfilado.md](../datos/diccionario-y-perfilado.md).
+
 ## 1. Base conceptual (ETL)
 
 > No se pudo leer la fuente indicada ([Beginner's Guide to ETL, Towards Data Science](https://towardsdatascience.com/beginners-guide-extract-transform-load-etl-49104a8f9294/)): el sitio rechaza el acceso automatizado (HTTP 403). Esta sección resume los conceptos estándar de ETL y hay que validarla contra el artículo.
@@ -40,7 +42,7 @@ El Back es el único que escribe en la base. El Front nunca escribe en ella dire
 
 El Front sube los archivos. El Back los guarda intactos, los valida y los registra antes de cualquier transformación.
 
-1. **Subida:** el usuario elige el tipo de fuente (Close-Up, Ventas, Maestro de productos, Maestro de mercados, Tipo de cambio, CRM) y adjunta el CSV/Parquet.
+1. **Subida:** el usuario elige el tipo de fuente (Close-Up, Ventas, Maestro de productos, Maestro de mercados, ~~Tipo de cambio~~, CRM) y adjunta el CSV/Parquet.
 2. **Archivo intacto:** el Back guarda el archivo original fuera de git (carpeta o bucket privado) con su hash SHA-256. Si llega el mismo hash dos veces, no se reprocesa.
 3. **Registro de la carga:** una fila en `raw.cargas` con id de carga, fuente, nombre de archivo, hash, usuario, fecha y estado.
 4. **Validación de forma:** columnas esperadas por fuente, encoding, separador, filas vacías. Si falla, la carga queda `rechazada` con el motivo y no avanza.
@@ -48,10 +50,10 @@ El Front sube los archivos. El Back los guarda intactos, los valida y los regist
 
 | Fuente | Granularidad esperada | Frecuencia | Estado |
 | --- | --- | --- | --- |
-| Close-Up | médico × producto × mes × país | mensual | definida |
-| Ventas internas | producto × mes × país | mensual | definida |
-| Maestros de productos / mercados | producto, marca, molécula, mercado | a demanda | definida |
-| Tipo de cambio | moneda × mes | mensual | a confirmar con Megalabs |
+| Close-Up | médico × producto × mes ~~× país~~ | mensual | definida |
+| Ventas internas | producto × mes ~~× país~~ | mensual | definida |
+| Maestros de productos / mercados | producto, marca, ~~molécula~~, mercado | a demanda | definida |
+| ~~Tipo de cambio~~ | ~~moneda × mes~~ | ~~mensual~~ | ~~a confirmar con Megalabs~~ *(ya no aplica)* |
 | CRM | sin definir | sin definir | campos y clave pendientes |
 | QUBIA | sin definir | sin definir | pendiente del cliente |
 
@@ -69,19 +71,19 @@ Se usan tres capas (esquema *medallion*), cada una en un esquema de la misma bas
 
 **Raw → Staging** (limpieza genérica, igual para cualquier producto):
 
-- **Tipos:** fechas a `periodo` (primer día del mes), números con un único separador decimal, códigos de país ISO.
-- **Texto:** mayúsculas, sin tildes ni espacios dobles en marca, molécula y presentación, para poder cruzar.
+- **Tipos:** fechas a `periodo` (primer día del mes), números con un único separador decimal, ~~códigos de país ISO~~.
+- ~~**Texto:** mayúsculas, sin tildes ni espacios dobles en marca, molécula y presentación, para poder cruzar.~~ *(ya no aplica)*
 - **Duplicados:** si dentro de una carga se repite la clave natural, queda una sola fila. Entre cargas gana la más reciente.
-- **Moneda:** la venta se pasa a USD con el tipo de cambio del mes que indique Megalabs.
+- ~~**Moneda:** la venta se pasa a USD con el tipo de cambio del mes que indique Megalabs.~~ *(ya no aplica)*
 - **Rechazos:** las filas que no pasan van a `staging.rechazos` con el motivo. Nunca se descartan en silencio.
 
 **Homologación (dentro de Staging).** Es el punto más delicado:
 
-- `staging.map_producto_marca`: cruza el producto de Ventas con la marca/presentación de Close-Up. Se genera por reglas (marca + molécula normalizadas) y lo valida una persona. Los productos que no cruzan quedan listados.
-- `staging.map_producto_mercado`: qué productos compiten en cada mercado, según el maestro de mercados.
+- ~~`staging.map_producto_marca`: cruza el producto de Ventas con la marca/presentación de Close-Up. Se genera por reglas (marca + molécula normalizadas) y lo valida una persona.~~ *(ya no aplica)* Los productos que no cruzan quedan listados.
+- ~~`staging.map_producto_mercado`: qué productos compiten en cada mercado, según el maestro de mercados.~~ *(ya no aplica)*
 - Sin tablas de excepciones por producto: si un producto no cruza, se corrige la regla o el maestro, no el número.
 
-**Controles de calidad entre capas:** conteo de filas de raw contra staging, % de venta cruzada con recetas por país, meses faltantes en la serie, y suma del valor derivado de recetas contra la venta real.
+**Controles de calidad entre capas:** conteo de filas de raw contra staging, % de venta cruzada con recetas ~~por país~~, meses faltantes en la serie, y suma del valor derivado de recetas contra la venta real.
 
 ## 5. Datos curados (capa Gold)
 
@@ -89,13 +91,13 @@ La capa `curated` es un modelo estrella: dimensiones chicas, hechos por mes y ta
 
 | Tabla | Tipo | Grano | Para qué |
 | --- | --- | --- | --- |
-| `dim_medico` | dimensión | médico (código anónimo) | especialidad, localidad, país |
-| `dim_producto` | dimensión | producto Megalabs / competencia | marca, molécula, presentación, laboratorio |
+| `dim_medico` | dimensión | médico (código anónimo) | especialidad, localidad, ~~país~~ |
+| `dim_producto` | dimensión | producto Megalabs / competencia | marca, ~~molécula, presentación~~, laboratorio |
 | `dim_mercado` | dimensión | mercado | nombre y productos que lo componen |
 | `dim_periodo` | dimensión | mes | año, mes, ventana MAT |
 | `fact_recetas` | hecho | médico × producto × mes | recetas auditadas (Megalabs y competencia) |
-| `fact_ventas` | hecho | producto × país × mes | venta neta USD y unidades |
-| `valor_por_receta` | métrica | producto × país × período | venta MAT ÷ recetas MAT, por camino de valorización |
+| `fact_ventas` | hecho | producto ~~× país~~ × mes | venta neta ~~USD~~ y unidades |
+| `valor_por_receta` | métrica | producto ~~× país~~ × período | venta MAT ÷ recetas MAT, por camino de valorización |
 | `valorizacion_medico` | métrica | médico × mercado × período | recetas Megalabs, share, valor actual, valor potencial, segmento |
 | `control_calidad` | control | carga × chequeo | resultado de cada validación, visible en el tablero |
 
@@ -128,11 +130,11 @@ Reglas de escritura:
 
 ## 7. Supuestos, riesgos y puntos abiertos
 
-- **Supuesto:** los archivos traen una columna de período mensual y un código de país en todas las fuentes.
+- **Supuesto:** los archivos traen una columna de período mensual ~~y un código de país~~ en todas las fuentes.
 - **Supuesto:** el código anónimo del médico es estable entre meses en Close-Up.
-- **Riesgo:** la equivalencia producto↔marca entre Ventas y Close-Up puede tener baja cobertura. Mitigación: medir el % cruzado por país en `control_calidad` desde la primera carga.
-- **Riesgo:** Close-Up es una muestra (~20% en Ecuador). El valor por receta depende de esa cobertura y puede variar entre países.
-- **Abierto:** formato y origen del tipo de cambio (¿mensual, promedio, cierre?).
+- **Riesgo:** la equivalencia producto↔marca entre Ventas y Close-Up puede tener baja cobertura. Mitigación: medir el % cruzado ~~por país~~ en `control_calidad` desde la primera carga.
+- **Riesgo:** Close-Up es una muestra (~20% en Ecuador). El valor por receta depende de esa cobertura ~~y puede variar entre países~~.
+- ~~**Abierto:** formato y origen del tipo de cambio (¿mensual, promedio, cierre?).~~ *(ya no aplica)*
 - **Abierto:** campos y clave de cruce del CRM; qué datos trae QUBIA.
 - **Abierto:** dónde corre la base (local, servidor de la UCU, nube) y quién la administra.
 - **Abierto:** si el Front dispara el job de transformación al subir el archivo, o si el job corre aparte (manual o programado).
@@ -141,6 +143,6 @@ Reglas de escritura:
 
 1. Recibir los archivos de ejemplo y confirmar columnas, volumen y granularidad. Con eso, revisar la elección del motor (sección 6).
 2. Definir el contrato de columnas de cada fuente (lo que valida el paso 4 de la extracción).
-3. Armar los esquemas `raw`, `staging` y `curated` en PostgreSQL y agregar el directorio de datos al `.gitignore`.
+3. Armar los esquemas `raw`, `staging` y `curated` en PostgreSQL ~~y agregar el directorio de datos al `.gitignore`~~.
 4. Implementar la carga a `raw` y la primera versión de `map_producto_marca`, con su reporte de cobertura.
 5. Usar el ejemplo del Anexo II (400 USD por receta; 16.000 USD actual; 40.000 USD potencial) como test de `valorizacion_medico`.
