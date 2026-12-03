@@ -15,27 +15,29 @@ La referencia de partida es la Matriz de Auspicios Médicos de Megalabs Ecuador.
 
 ## Estado
 
-Fase inicial: por ahora solo existe el documento de requerimientos (`docs/Reto_UCU-Megalabs_estrategia (1).docx`). Todavía no hay código ni datos. Algunas fuentes siguen sin definir (CRM de Megalabs y QUBIA).
+Diseño, sin código todavía. Están los datos de ejemplo (`mock-data/`), su análisis y la arquitectura v2: una web donde se cargan todos los archivos de un país y período, un backend en FastAPI que los valida y corre el motor de valorización, y una base PostgreSQL que lee Power BI. Las decisiones pendientes están en [docs/preguntas-abiertas.md](docs/preguntas-abiertas.md).
 
 ## Estructura
 
 | Ruta | Contenido |
 |---|---|
 | `docs/Reto_UCU-Megalabs_estrategia (1).docx` | Requerimientos funcionales y no funcionales (v1, octubre 2026) |
-| `mock-data/` | Lugar donde se colocan los CSV/Parquet de entrada cuando estén disponibles |
-| `docs/` | Documentación del proyecto; `docs/roadmap.md` (pendiente de crear) tendrá las etapas futuras (ROI de congresos) |
+| `docs/architecture/arquitectura-v2.md` | Arquitectura vigente (+ diagrama `.excalidraw`) |
+| `docs/architecture/contratos-de-datos.md` | Archivos de entrada, validaciones y tablas de salida |
+| `docs/architecture/arquitectura-etl-v1.md` | Arquitectura anterior, reemplazada; se conserva como historia |
+| `docs/datos/` | Diccionario, perfilado y análisis exploratorio de los datos de ejemplo |
+| `docs/reuniones/` | Análisis de las reuniones con Megalabs |
+| `docs/preguntas-abiertas.md` | Preguntas pendientes para Megalabs y los leads |
+| `mock-data/` | Datos de ejemplo (de prueba, versionados en el repositorio) |
 | `CLAUDE.md` | Guía técnica y de negocio para Claude Code |
+
+`docs/roadmap.md` (pendiente de crear) tendrá las etapas futuras: ROI de congresos, análisis institucional, impacto de visitas.
 
 ## Datos de entrada
 
-Se esperan archivos CSV o Parquet con al menos 24 meses de historia (idealmente 36), para los países piloto que defina Megalabs:
+`mock-data/` tiene los datos de ejemplo que entregó Megalabs: recetas de Close-Up (Parquet), maestros de médicos, marcas, mercados y marcas propias, ventas internas e IQVIA. Son de un solo país, con 24 meses (`202411`–`202610`), y tienen importes y unidades escalados. Son datos de prueba y se pueden versionar. Detalle en [docs/datos/diccionario-y-perfilado.md](docs/datos/diccionario-y-perfilado.md).
 
-- Ventas netas (producto × mes × país, en moneda local y USD).
-- Prescripciones Close-Up (médico × producto × mes × país).
-- Mercados y maestros de productos.
-- Diccionario de datos (lo entrega Megalabs junto con los archivos).
-
-Copiá los archivos en `mock-data/`. Esa carpeta y los archivos `*.csv` y `*.parquet` están excluidos por `.gitignore`, por lo que no se suben al repositorio.
+Los datos **reales** no se suben al repositorio.
 
 ## Confidencialidad
 

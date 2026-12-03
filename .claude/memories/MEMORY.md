@@ -1,3 +1,5 @@
 - [Ubicación de memorias](memory-location.md) — guardar memorias del proyecto en .claude/memories del repo
 - [Decisiones de alcance](scope-decisions.md) — ROI congresos fuera; valorización general sin ajustes manuales
 - [Fuentes y pendientes](data-sources-open-items.md) — CRM, QUBIA y maestro producto↔marca sin definir
+- [Reunión 2026-12-02](reunion-2026-12-02.md) — piloto México, roles país/corporativo, sin factores Ecuador, precio por clase × tipo de lab
+- [Arquitectura v2: decisiones](arquitectura-v2-decisiones.md) — front + FastAPI 2 fases, Postgres, hash/período por corrida, selector de país

@@ -4,54 +4,70 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Estado del repo
 
-Proyecto nuevo (greenfield): hoy solo existe el documento de requerimientos `docs/Reto_UCU-Megalabs_estrategia (1).docx` (v1, octubre 2026). No hay código, build, lint ni tests todavía. Cuando se agregue tooling (gestor de entorno, linter, runner de tests), documentar acá los comandos reales; no asumir ninguno.
+Todavía no hay código, build, lint ni tests. Existen el documento de requerimientos (`docs/Reto_UCU-Megalabs_estrategia (1).docx`, v1, octubre 2026), los datos de ejemplo en `mock-data/` y la documentación en `docs/`. Cuando se agregue tooling (gestor de entorno, linter, runner de tests), documentar acá los comandos reales; no asumir ninguno.
+
+Documentos de referencia:
+
+| Documento | Para qué |
+|---|---|
+| `docs/architecture/arquitectura-v2.md` (+ `.excalidraw`) | Arquitectura vigente |
+| `docs/architecture/contratos-de-datos.md` | Archivos de entrada, validaciones de la fase A, tablas de salida |
+| `docs/preguntas-abiertas.md` | Decisiones pendientes con Megalabs y los leads. Consultar antes de asumir |
+| `docs/datos/diccionario-y-perfilado.md`, `docs/datos/analisis-exploratorio.md` | Datos de ejemplo y reglas de método propuestas |
+| `docs/reuniones/` | Análisis de las reuniones con el cliente |
+| `docs/architecture/arquitectura-etl-v1.md` | Reemplazada: solo historia. No usarla como diseño |
+
+No borrar documentos viejos: cuando quedan obsoletos, se les agrega un aviso y se crea uno nuevo.
 
 ## Qué se construye
 
-Reto UCU–Megalabs: un ETL pequeño en Python (≥3.10, pandas/NumPy; statsmodels/scikit-learn si hace falta; scripts versionados y/o notebooks) que procesa CSV/Parquet de varias fuentes y calcula el **potencial prescriptivo de cada médico** en dinero (USD). Los resultados se visualizan en **Power BI** (integración posterior con Microsoft Fabric). Los documentos y la comunicación con el equipo están en español.
+Reto UCU–Megalabs: calcular en dinero el valor de las recetas de cada médico (actual y potencial), incluidas las de la competencia, para visualizarlo en **Power BI**. Megalabs ya tiene Close-Up, ventas y mercados en Fabric y Power BI; el aporte es la valorización. Los documentos y la comunicación con el equipo están en español.
 
-## Alcance (decisiones de la reunión)
+Arquitectura v2 (ver el documento para el detalle):
 
-- **Primer entregable:** valorizar todas las prescripciones con un criterio general y sostenible en el tiempo. **Prohibido** el ajuste manual producto por producto (sin tablas de excepciones hardcodeadas).
-- **ROI de auspicios a congresos: FUERA de alcance** (el docx lo describe, pero no se implementa). A lo sumo segunda etapa. No implementarlo; solo dejar un placeholder documentado en `docs/roadmap.md`.
+- **Front web** con login de prueba (roles `corporativo` y `pais` en nuestra base) y un form con selector de país y un campo por archivo. Se suben todos los archivos juntos: eso es una **corrida**.
+- **Backend FastAPI** (Python ≥3.10) que corre en segundo plano dos fases: **A.** validación de formato, período (inferido de los archivos) y país; **B.** el **motor de valorización**, un paquete Python puro (pandas/DuckDB) que no depende de la web ni de la base.
+- **PostgreSQL** con esquemas `app` (usuarios, corridas), `raw` (filas crudas por corrida) y `resultados` (lo que lee Power BI).
+- Hash del conjunto de archivos: un conjunto repetido se rechaza. Mismo país y período con otros archivos: reemplaza la corrida anterior. Si falla la fase A, se rechaza todo.
+
+## Alcance (decisiones)
+
+- **Valorizar todas las prescripciones con un criterio general y sostenible.** **Prohibido** el ajuste manual producto por producto (sin tablas de excepciones hardcodeadas).
+- **ROI de auspicios a congresos: FUERA de alcance** (el docx lo describe, pero no se implementa). Solo un placeholder en `docs/roadmap.md`.
+- Reunión del 2 de diciembre de 2026: piloto en México (~20 usuarios); roles corporativo y por país; recetas institucionales excluidas; **sin factor de expansión ni cajas por receta** en la fase 1; los archivos llegan validados por el pipeline de Megalabs (no repetir la sanitización); los nombres de columnas de los datos de ejemplo no son los de origen (mapeo configurable).
+- **Abierto, no fijar en código:** método de precio (precio por unidad por clase de cuarto nivel × tipo de laboratorio, como propuso Megalabs, o valor por receta MAT × índice de precio mensual); parámetros editables en el form; share propio vs el de Megalabs. Hacer que el método sea un parámetro y que cada fila de resultado lleve `metodo`.
 
 ## Fuentes de datos
 
-| Fuente | Aporta | Notas |
-|---|---|---|
-| Close-Up (auditoría) | Muestra de recetas por médico × producto × mes × país (Megalabs y competencia), con especialidad y localidad | Es una **muestra** (~20% en Ecuador), no el total; sirve para share y tendencias |
-| Ventas internas | Venta neta (moneda local y USD) y unidades, producto × mes × país | Mezcla recetados, OTC e institucionales |
-| CRM Megalabs | Contacto con el médico y recetas emitidas | Fuente nueva; campos y clave de cruce **sin definir** |
-| QUBIA | Sistema interno | Pendiente: el cliente debe confirmar qué datos trae |
-| Maestros de productos / Mercados | Marca, molécula, presentación; qué productos compiten (mercado × producto) | Construir y validar la equivalencia producto↔marca entre ventas y Close-Up es parte del reto |
-| Base histórica | Regresiones y proyecciones | Mínimo 24 meses (ideal 36) |
+Datos de ejemplo (`mock-data/`, versionados: son de prueba, no confidenciales):
 
-Los datos reales son confidenciales: médicos con código anónimo, no se suben al repositorio ni se publican (mantenerlos fuera de git, p. ej. vía `.gitignore`). Los reportes/presentaciones muestran valores agregados o enmascarados. Megalabs puede aplicar un factor de escala a ventas e inversiones, así que usar siempre métricas relativas.
+| Archivo | Grano |
+|---|---|
+| `recetas.parquet` (Close-Up) | período × médico × marca × mercado; ~14 M filas |
+| `medicos.csv`, `marcas.csv`, `mercados.csv`, `marcas_propias.csv` | maestros; `marcas_propias` es el puente marca → familia |
+| `ventas.csv` | familia × período × canal (privado/institucional) |
+| `iqvia_propias.csv`, `iqvia_mercados.csv` | venta IQVIA por familia propia y por mercado |
 
-## Arquitectura / lógica de negocio
+- Un solo país, 24 meses (`202411`–`202610`), sin columna país ni moneda. Importes y unidades escalados: usar siempre métricas relativas.
+- Close-Up es una **muestra** cuya composición cambia por país y mes: comparar shares, no volúmenes.
+- Pendientes: CRM (campos y clave), QUBIA, clase de cuarto nivel y tipo de laboratorio, tipos de cambio, relación visitador × médico.
 
-Pipeline: fuentes crudas → normalización y maestro producto↔marca → mapeo producto→mercado → valor por receta → valorización por médico → tablas de salida para Power BI. Para comparar países se trabaja en USD (Megalabs indica el tipo de cambio).
+Los datos **reales** son confidenciales: no se suben al repositorio ni se publican. Los reportes muestran valores agregados o enmascarados.
 
-Fórmulas centrales (el cruce ventas↔recetas es por producto/marca, y es el punto más delicado):
+## Lógica de negocio
 
-- **Valor por receta** = Venta neta ÷ Recetas auditadas (mismo producto, país y período).
-- **Valorización del médico** = Σ (recetas Megalabs del médico × valor por receta), últimos 12 meses, abierta por mercado, junto con su share.
+Fórmulas centrales:
+
+- **Valor por receta (VPR)** = Venta neta ÷ Recetas auditadas (mismo producto o segmento, país y período).
+- **Valorización del médico** = Σ (recetas Megalabs del médico × VPR), últimos 12 meses (MAT), abierta por mercado, junto con su share.
 - **Share** = recetas Megalabs ÷ recetas del mercado del médico.
-- **Valor potencial** = recetas del mercado del médico × share objetivo × valor por receta.
-- Ejemplo numérico de validación: Anexo II del docx (400.000 USD / 1.000 recetas → 400 USD/receta; médico con 40 de 200 recetas → 16.000 USD actual; 40.000 USD potencial con share objetivo 50%). Útil como test.
+- **Valor potencial** = recetas del mercado del médico × share objetivo × VPR.
+- Test: Anexo II del docx (400.000 / 1.000 recetas → 400 por receta; médico con 40 de 200 recetas → 16.000 actual; 40.000 potencial con share objetivo 50%).
 
-Caminos de valorización a evaluar (el docx pide comparar al menos dos y justificar el recomendado):
-1. **Por factores** (referencia Ecuador): recetas × precio promedio × cajas por receta × factor de expansión (×5).
-2. **Valor implícito desde ventas** (fórmula de arriba; ya incorpora precio, duración y cobertura).
-3. **Modelo estadístico**: regresión de ventas del mes sobre recetas de meses previos (valor de una receta adicional y rezago a venta).
+Reglas propuestas por el análisis exploratorio (sección 10): MAT para todo; venta privada neta; familia "sin venta vigente" usa la referencia del mercado; VPR con credibilidad `(venta + 200 × VPR_ref) / (recetas + 200)`; competencia valorizada con IQVIA por mercado (y VPR de Megalabs donde no hay IQVIA); share suavizado bayesiano; segmentos de Ecuador (≥45 / 34–45 / 11–34 / <11%) sin recalibrar no discriminan.
 
-Consideraciones de diseño:
-- Usar acumulados móviles de 12 meses (MAT) para absorber desfasaje receta→venta y estacionalidad.
-- Definir tratamiento de la venta no ligada a receta auditada (institucional/OTC) y de productos con pocas o ninguna receta en Close-Up.
-- Validar el valor total derivado de recetas contra la venta real por producto y país.
-- Segmentos por share (Ecuador): Mantener ≥45%, Ganar 34–45%, Conquistar 11–34%, Revisar <11%.
-- Mínimo de recetas por médico: con pocas recetas el share es muy volátil.
+Caminos de valorización que pide el docx comparar: por factores (Ecuador), valor implícito desde ventas (recomendado como principal) y modelo estadístico (con 24 meses no identifica rezagos; solo como contraste).
 
 ## Entregables esperados
 
-Documento metodológico (supuestos, caminos evaluados, validaciones, limitaciones), código reproducible que genere todas las tablas desde los archivos de entrada, tablas de resultados (valor por receta por producto/país/período; valorización actual y potencial por médico), y tablero Power BI (ficha del médico como vista principal). Lo relativo a auspicios/ROI queda en el roadmap.
+Documento metodológico, código reproducible que genere todas las tablas desde los archivos de entrada, tablas de resultados (valor por receta; valorización actual y potencial por médico), y la medida de valor en dinero integrada a la visual de Power BI de Megalabs (más el potencial por cartera de visitador y la comparación año contra año). Lo relativo a auspicios/ROI queda en el roadmap.

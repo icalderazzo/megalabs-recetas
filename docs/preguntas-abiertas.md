@@ -1,0 +1,67 @@
+# Preguntas abiertas
+
+Actualizado: 2 de diciembre de 2026 · Reúne las preguntas pendientes de [diccionario-y-perfilado.md](datos/diccionario-y-perfilado.md#7-preguntas-para-los-stakeholders), [analisis-exploratorio.md](datos/analisis-exploratorio.md#11-preguntas-para-los-stakeholders), el [análisis de la reunión del 2 de diciembre](reuniones/2026-12-02-analisis-reunion.md#5-preguntas-para-la-próxima-reunión) y las decisiones abiertas de la [arquitectura v2](architecture/arquitectura-v2.md). Esos documentos se conservan como estaban; este es el que se mantiene al día.
+
+**Para quién:** **M** = Megalabs, **L** = leads del equipo. **Bloquea** indica qué parte del trabajo frena mientras no haya respuesta.
+
+## 1. Método de valorización
+
+| # | Pregunta | Para | Bloquea | Contexto |
+| --- | --- | --- | --- | --- |
+| 1 | ¿Usamos precio por unidad (su propuesta) o valor por receta MAT × índice de precio del mes? | M, L | Resultado final del motor | Con precio por unidad, el valor no cierra contra la venta y crece cuando crece la muestra. [Análisis de la reunión, sección 3](reuniones/2026-12-02-analisis-reunion.md#3-propuesta-de-precio-clase-de-cuarto-nivel--tipo-de-laboratorio) |
+| 2 | ¿La "clase de cuarto nivel" es la ATC4? ¿Viene con el mismo código en Close-Up y en IQVIA? | M | Precio por segmento | Los datos de ejemplo no la traen |
+| 3 | ¿Qué relación hay entre la clase de cuarto nivel y los mercados de los archivos? ¿Un mercado agrupa varias clases? | M | Precio por segmento | |
+| 4 | ¿Dónde está la clasificación de laboratorios (multinacional, local, regional)? ¿Qué es exactamente "Galaxia"? | M | Precio por segmento | Los datos de ejemplo solo traen `laboratorio_id` |
+| 5 | ¿IQVIA se puede recibir abierto por clase × tipo de laboratorio × mes? | M | Precio por segmento | Hoy viene por mercado total y por familia propia |
+| 6 | ¿Qué share objetivo usamos: 50% fijo (Anexo II), un valor por mercado o uno relativo a médicos comparables? | M, L | Valor potencial | Con 50% fijo, el valor actual es el 8% del potencial |
+| 7 | ¿Cómo se calibraron los segmentos de Ecuador (≥45%, 34–45%, 11–34%)? ¿Sobre share por mercado o por familia? | M | Segmentos | Acá el 93% de los pares médico × mercado cae en "Revisar" |
+| 8 | ¿Mostramos nuestro share (suavizado, con mínimo de recetas) o el que ya tienen en sus reportes queda como oficial? | M, L | Contrato de salida, tablero | Si no se acuerda, el tablero muestra dos shares distintos |
+| 9 | ¿Los parámetros del motor (share objetivo, umbral de 200 recetas, mínimo de recetas) se pueden editar en el form o quedan fijos en configuración? | L, M | Form de carga | |
+
+## 2. Datos
+
+| # | Pregunta | Para | Bloquea | Contexto |
+| --- | --- | --- | --- | --- |
+| 10 | ¿De qué país son los datos de ejemplo? | M | Calibración del piloto (México) | Ningún archivo trae país |
+| 11 | ¿Pueden enviar 36 meses en lugar de 24? | M | Comparación año contra año | Con 24 meses hay un solo punto MAT contra MAT anterior |
+| 12 | ¿Moneda local más tasa por país y mes, o USD con el ajuste aplicado? | M | Multipaís, contrato | Con la tasa se puede separar el efecto cambiario |
+| 13 | ¿El factor de escala es el mismo para ventas e IQVIA, y para todos los mercados y meses? | M | Validación cruzada con IQVIA | |
+| 14 | ¿`iqvia_mercados.importe_propias` reparte la venta de cada familia según sus recetas? | M | — | Reconstruido así cierra al 100,2% |
+| 15 | ¿Cómo valorizamos las recetas de los 16 mercados sin IQVIA (20% del volumen)? | M | Valor de la competencia | Propuesta: valor por receta de Megalabs en ese mercado |
+| 16 | ¿Qué son las 36 familias con venta y sin recetas: OTC, institucional, discontinuadas? | M | — | 2,4% del importe |
+| 17 | ¿Qué tratamiento quieren para las ventas negativas? | M | Regla de valor por receta | Existen: 341 filas. Propuesta: venta neta MAT y "sin venta vigente" |
+| 18 | Las familias que dejaron de vender pero siguen recibiendo recetas (p. ej. `FAM_120`, `FAM_031`), ¿son discontinuadas o transferidas? ¿Su receta vale cero o el valor del mercado? | M | Regla de valor por receta | |
+| 19 | ¿El mercado de una receta es fijo por marca, o una marca puede caer en mercados distintos según la indicación? | M | — | 125 marcas están en 2 o 3 mercados |
+| 20 | ¿La venta interna es *sell-in* (facturación a distribuidores)? | M | Camino 3 (regresión) | Explicaría la caída de diciembre |
+| 21 | Entre ventanas MAT, la venta interna crece 19% y la de IQVIA cae 9%. ¿Qué cambió? | M | Validación cruzada | |
+| 22 | ¿La muestra de Close-Up se amplió en 2026? | M | Lectura de tendencias | Médicos auditados +6,6%; salto entre `202510` y `202511` |
+| 23 | Los 4 mercados con solo marcas Megalabs, ¿son reales o una agrupación interna? | M | Share y potencial | |
+| 24 | En `MERC_038`, `MERC_072` y `MERC_073`, ¿IQVIA clasifica esas familias en otro mercado? | M | — | Sin venta propia en IQVIA pese a tener recetas |
+
+## 3. Integración con su tablero
+
+| # | Pregunta | Para | Bloquea | Contexto |
+| --- | --- | --- | --- | --- |
+| 25 | ¿El código de médico de Close-Up es el mismo que usa su tablero? | M | Medida en su visual | |
+| 26 | ¿De dónde sale la relación visitador × médico? ¿Del CRM? | M | Potencial por cartera | Los datos de ejemplo solo traen `en_cartera` |
+| 27 | ¿Qué campos trae el CRM y qué datos trae QUBIA? | M | Etapas siguientes | Pendiente desde el arranque |
+
+## 4. Operación de la web de carga
+
+| # | Pregunta | Para | Bloquea | Contexto |
+| --- | --- | --- | --- | --- |
+| 28 | Si Megalabs reenvía meses corregidos dentro de un rango ya cargado, ¿se recalculan los cierres anteriores? | L, M | Reemplazo de corridas | Hoy el reemplazo es por país + período exacto |
+| 29 | ¿Cuántos cierres anteriores guardamos en `raw`? | L | Tamaño de la base | Unos 14 millones de filas por corrida |
+| 30 | ¿Dónde corre la solución durante el reto (local, servidor de la UCU, nube)? | L | Despliegue | |
+
+## Resueltas
+
+| Pregunta | Respuesta | Fuente |
+| --- | --- | --- |
+| ¿La familia de producto está en los archivos? | Sí: `marcas_propias.csv` y `ventas.csv` | Datos de ejemplo |
+| ¿Hay ventas negativas? | Sí: 341 filas | Datos de ejemplo |
+| ¿Se incluyen recetas institucionales? | No, solo recetas con médico | Reunión del 2 de diciembre |
+| ¿Factor de expansión y cajas por receta en la fase 1? | No | Reunión del 2 de diciembre |
+| ¿Web de carga, endpoint o carpeta compartida? | Web de carga con un form que sube todos los archivos | Decisión del equipo, [arquitectura v2](architecture/arquitectura-v2.md) |
+| ¿De dónde sale el país? | Selector en la web; ningún archivo lo trae | Decisión del equipo |
+| ¿Qué pasa si se carga dos veces el mismo período? | Mismo conjunto de archivos: se rechaza. Mismo país y período con otros archivos: reemplaza | Decisión del equipo |

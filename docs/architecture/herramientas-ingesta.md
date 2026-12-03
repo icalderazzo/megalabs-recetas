@@ -1,5 +1,7 @@
 # Herramientas de ingesta tipo Airbyte — ¿aplican a este proyecto?
 
+> **Nota (diciembre 2026):** la [arquitectura v2](arquitectura-v2.md) mantiene una web de carga propia con un form que sube todos los archivos juntos. Los archivos llegan validados por el pipeline de Megalabs. La conclusión de este documento (no adoptar Airbyte ni similares) se mantiene.
+
 Diciembre 2026 · Complementa [arquitectura-etl-v1.md](arquitectura-etl-v1.md) (tentativa).
 
 ## Conclusión

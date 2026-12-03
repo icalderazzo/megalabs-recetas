@@ -1,5 +1,7 @@
 # Arquitectura ETL v1 (tentativa) — Potencial prescriptivo
 
+> **Reemplazada por la [arquitectura v2](arquitectura-v2.md) (diciembre 2026).** Este documento se conserva como historia y no se actualiza. Qué cambió y por qué: [arquitectura-v2.md, sección 1](arquitectura-v2.md#1-qué-cambió-desde-la-v1).
+
 Versión 1 · diciembre 2026 · Diagrama: [arquitectura-etl-v1.excalidraw](arquitectura-etl-v1.excalidraw) (abrir en [excalidraw.com](https://excalidraw.com) → *Open*).
 
 **Propuesta:** un ETL en Python que carga los CSV en una base **PostgreSQL** con tres capas (`raw` → `staging` → `curated`). Power BI lee solo la capa `curated`. Es tentativa: se revisa cuando lleguen los archivos de ejemplo.
