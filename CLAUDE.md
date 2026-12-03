@@ -26,7 +26,7 @@ Reto UCU–Megalabs: calcular en dinero el valor de las recetas de cada médico 
 Arquitectura v2 (ver el documento para el detalle):
 
 - **Front web** con login de prueba (roles `corporativo` y `pais` en nuestra base) y un form con selector de país y un campo por archivo. Se suben todos los archivos juntos: eso es una **corrida**.
-- **Backend FastAPI** (Python ≥3.10) que corre en segundo plano dos fases: **A.** validación de formato, período (inferido de los archivos) y país; **B.** el **motor de valorización**, un paquete Python puro (pandas/DuckDB) que no depende de la web ni de la base.
+- **App FastAPI única** (Python ≥3.10; API y worker son módulos de la misma app, sin servicios separados en el MVP) que corre en segundo plano dos fases: **A.** validación de formato, período (inferido de los archivos) y país; **B.** el **motor de valorización**, un paquete Python puro (pandas/DuckDB) que no depende de la web ni de la base.
 - **PostgreSQL** con esquemas `app` (usuarios, corridas), `raw` (filas crudas por corrida) y `resultados` (lo que lee Power BI).
 - Hash del conjunto de archivos: un conjunto repetido se rechaza. Mismo país y período con otros archivos: reemplaza la corrida anterior. Si falla la fase A, se rechaza todo.
 

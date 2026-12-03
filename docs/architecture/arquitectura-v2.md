@@ -32,9 +32,11 @@ La reunión del 2 de diciembre ([análisis](../reuniones/2026-12-02-analisis-reu
 ## 2. Componentes
 
 ```
-Front (login + form) ──HTTP──► Backend FastAPI ──► Worker (fase A → fase B)
-                                     │                    │
-                                     ▼                    ▼
+Front (login + form) ──HTTP──► App FastAPI (una sola app)
+                               ├─ módulo API
+                               └─ módulo de corridas (fase A → fase B)
+                                     │
+                                     ▼
                               PostgreSQL: app · raw · resultados ◄── Power BI
                               Archivos originales (fuera de git)
 ```
@@ -42,14 +44,15 @@ Front (login + form) ──HTTP──► Backend FastAPI ──► Worker (fase 
 | Componente | Responsabilidad |
 | --- | --- |
 | Front | Login, form de carga (país + un campo por archivo), estado e historial de corridas, detalle de errores |
-| Backend (FastAPI) | Autenticación, recepción de archivos, hash, alta de la corrida, consulta de estado. Responde enseguida con el id de la corrida |
-| Worker | Corre la fase A y la fase B en segundo plano y actualiza el estado. El mecanismo (tarea en segundo plano de FastAPI, proceso aparte o cola) se elige al implementar |
+| App FastAPI | Una sola aplicación y un solo despliegue para el MVP. API y worker son **módulos** de la misma app, no servicios separados |
+| Módulo API | Autenticación, recepción de archivos, hash, alta de la corrida, consulta de estado. Responde enseguida con el id de la corrida |
+| Módulo de corridas (worker) | Corre la fase A y la fase B en segundo plano dentro de la misma app y actualiza el estado. Sin cola ni proceso aparte en el MVP; si hiciera falta escalar, el módulo se puede extraer después |
 | Motor de valorización | Paquete Python independiente de la web: recibe tablas y parámetros y devuelve tablas. Se puede correr también desde un notebook o un test |
 | PostgreSQL | Tres esquemas: `app` (usuarios, roles, corridas), `raw` (filas crudas por corrida) y `resultados` (lo que ve Power BI) |
 | Almacén de archivos | Carpeta o volumen fuera de git con los archivos originales, nombrados por su hash |
 | Power BI | Lee `resultados` con un usuario de solo lectura. Aplica la seguridad por país |
 
-El backend es el único que escribe en la base. El motor no conoce la web ni la base: el worker le pasa las tablas y guarda lo que devuelve. Así el mismo motor puede correr después en otro entorno (por ejemplo, Fabric) sin cambios.
+La app es la única que escribe en la base. El motor no conoce la web ni la base: el módulo de corridas le pasa las tablas y guarda lo que devuelve. Así el mismo motor puede correr después en otro entorno (por ejemplo, Fabric) sin cambios.
 
 ## 3. Flujo de una corrida
 
@@ -78,8 +81,8 @@ Una base, tres esquemas. Detalle de columnas en [contratos-de-datos.md](contrato
 
 | Esquema | Tablas | Contenido | Quién lee |
 | --- | --- | --- | --- |
-| `app` | `usuarios`, `roles`, `usuario_pais`, `corridas`, `corrida_archivos`, `corrida_errores` | Login de prueba, registro de cada corrida (quién, cuándo, país, período, hashes, parámetros, estado, duración) y errores de la fase A | Backend |
-| `raw` | Una tabla por fuente: `recetas`, `medicos`, `marcas`, `marcas_propias`, `mercados`, `ventas`, `iqvia_propias`, `iqvia_mercados` | Filas tal como vinieron, ya tipadas y con columnas renombradas según el contrato, más `id_corrida`. Permite rastrear cualquier resultado hasta su archivo | Motor (vía worker), auditoría |
+| `app` | `usuarios`, `roles`, `usuario_pais`, `corridas`, `corrida_archivos`, `corrida_errores` | Login de prueba, registro de cada corrida (quién, cuándo, país, período, hashes, parámetros, estado, duración) y errores de la fase A | App (módulo API) |
+| `raw` | Una tabla por fuente: `recetas`, `medicos`, `marcas`, `marcas_propias`, `mercados`, `ventas`, `iqvia_propias`, `iqvia_mercados` | Filas tal como vinieron, ya tipadas y con columnas renombradas según el contrato, más `id_corrida`. Permite rastrear cualquier resultado hasta su archivo | Motor (vía módulo de corridas), auditoría |
 | `resultados` | `dim_pais`, `dim_periodo`, `dim_medico`, `dim_mercado`, `dim_marca`, `valor_por_receta`, `valorizacion_medico`, `control_calidad` | Solo corridas vigentes (`ok`) | Power BI (solo lectura) |
 
 `raw` es el esquema más pesado: `recetas` tiene unos 14 millones de filas por corrida en los datos de ejemplo. Se carga con `COPY` y se particiona por corrida para poder borrar una corrida reemplazada de una vez.
@@ -88,7 +91,7 @@ La v1 tenía una capa `staging`. En la v2 no hace falta como esquema: el tipado 
 
 ## 6. Motor de valorización
 
-Paquete Python con funciones puras: entran tablas y parámetros, salen tablas. Corre dentro del worker, pero no depende de la web ni de la base.
+Paquete Python con funciones puras: entran tablas y parámetros, salen tablas. Corre dentro del módulo de corridas, pero no depende de la web ni de la base.
 
 Pasos, según la metodología de [analisis-exploratorio.md](../datos/analisis-exploratorio.md#10-decisiones-de-método-sugeridas):
 
@@ -122,7 +125,7 @@ El login es "de prueba": sirve para mostrar los roles dentro del alcance del ret
 
 | Pieza | Elección | Comentario |
 | --- | --- | --- |
-| Backend | FastAPI (Python) | Mismo lenguaje que el motor |
+| App (API + corridas) | FastAPI (Python), una sola app | Mismo lenguaje que el motor |
 | Front | HTML/JS simple o React mínimo | Se decide al implementar; son tres pantallas (login, carga, corridas) |
 | Base | PostgreSQL | Se mantiene de la v1: Power BI la lee de forma nativa y el modelo se puede llevar a Fabric |
 | Cálculo | DuckDB y/o pandas dentro del motor | DuckDB procesa los 14 millones de filas en segundos (perfilado) |
