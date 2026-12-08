@@ -1,5 +1,7 @@
 # Contratos de datos
 
+> **Parcialmente desactualizado (8 de diciembre de 2026).** La [arquitectura v3](arquitectura-v3.md) carga un mes por vez, elimina `raw`, cambia las reglas A8 y A9 y las tablas de `app`. Los archivos, columnas y demás validaciones siguen vigentes.
+
 Versión 1 · diciembre 2026 · Complementa [arquitectura-v2.md](arquitectura-v2.md).
 
 Define qué archivos espera el form, qué valida la fase A y qué tablas escribe el motor. Está basado en los datos de ejemplo de `mock-data/` ([diccionario](../datos/diccionario-y-perfilado.md)). Megalabs aclaró que los nombres de columnas de esos archivos no son los de origen, pero las variables sí. Por eso el contrato separa el **nombre canónico** (el que usa el código) del **nombre en el archivo** (configurable).

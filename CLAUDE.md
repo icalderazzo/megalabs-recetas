@@ -10,12 +10,13 @@ Documentos de referencia:
 
 | Documento | Para qué |
 |---|---|
-| `docs/architecture/arquitectura-v2.md` (+ `.excalidraw`) | Arquitectura vigente |
-| `docs/architecture/contratos-de-datos.md` | Archivos de entrada, validaciones de la fase A, tablas de salida |
+| `docs/architecture/arquitectura-v3.md` (+ `arquitectura-v3.excalidraw`; resumen en `flujo-alto-nivel.excalidraw`) | Arquitectura vigente |
+| `docs/architecture/contratos-de-datos.md` | Archivos de entrada, validaciones y tablas de salida (en parte anterior a la v3) |
+| `docs/datos/datos-maestros.md` | Datos maestros y qué se carga a mano |
 | `docs/preguntas-abiertas.md` | Decisiones pendientes con Megalabs y los leads. Consultar antes de asumir |
 | `docs/datos/diccionario-y-perfilado.md`, `docs/datos/analisis-exploratorio.md` | Datos de ejemplo y reglas de método propuestas |
 | `docs/reuniones/` | Análisis de las reuniones con el cliente |
-| `docs/architecture/arquitectura-etl-v1.md` | Reemplazada: solo historia. No usarla como diseño |
+| `docs/architecture/arquitectura-v2.md`, `arquitectura-etl-v1.md` | Reemplazadas: solo historia. No usarlas como diseño |
 
 No borrar documentos viejos: cuando quedan obsoletos, se les agrega un aviso y se crea uno nuevo.
 
@@ -23,12 +24,14 @@ No borrar documentos viejos: cuando quedan obsoletos, se les agrega un aviso y s
 
 Reto UCU–Megalabs: calcular en dinero el valor de las recetas de cada médico (actual y potencial), incluidas las de la competencia, para visualizarlo en **Power BI**. Megalabs ya tiene Close-Up, ventas y mercados en Fabric y Power BI; el aporte es la valorización. Los documentos y la comunicación con el equipo están en español.
 
-Arquitectura v2 (ver el documento para el detalle):
+Arquitectura v3 (ver el documento para el detalle):
 
-- **Front web** con login de prueba (roles `corporativo` y `pais` en nuestra base) y un form con selector de país y un campo por archivo. Se suben todos los archivos juntos: eso es una **corrida**.
-- **App FastAPI única** (Python ≥3.10; API y worker son módulos de la misma app, sin servicios separados en el MVP) que corre en segundo plano dos fases: **A.** validación de formato, período (inferido de los archivos) y país; **B.** el **motor de valorización**, un paquete Python puro (pandas/DuckDB) que no depende de la web ni de la base.
-- **PostgreSQL** con esquemas `app` (usuarios, corridas), `raw` (filas crudas por corrida) y `resultados` (lo que lee Power BI).
-- Hash del conjunto de archivos: un conjunto repetido se rechaza. Mismo país y período con otros archivos: reemplaza la corrida anterior. Si falla la fase A, se rechaza todo.
+- **Front web** con login de prueba (roles `corporativo` y `pais`). Se suben los archivos de un país y un mes: eso es un **import**.
+- **App FastAPI única** (Python ≥3.10): valida el import en el request y corre el **cálculo** en segundo plano. El **motor de valorización** es un paquete Python puro (pandas/DuckDB) que no depende de la web, la base ni el storage.
+- **Storage** (Azure Blob o S3, sin decidir) con los originales, que no se sobrescriben ni se borran.
+- **PostgreSQL** con esquemas `app` (usuarios, imports, cálculos), `monthly` (sumas y maestros por mes) y `results` (lo que lee Power BI). No hay `raw`.
+- Un cálculo usa una ventana de meses (12 por defecto). En `monthly` se guardan sumas, nunca cocientes.
+- Conjunto de archivos repetido: se rechaza.
 
 ## Alcance (decisiones)
 

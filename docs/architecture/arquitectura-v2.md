@@ -1,5 +1,7 @@
 # Arquitectura v2: carga web y motor de valorización
 
+> **Reemplazada (8 de diciembre de 2026)** por la [arquitectura v3](arquitectura-v3.md). Se conserva como historia.
+
 Versión 2 · diciembre 2026 · Diagrama: [arquitectura-v2.excalidraw](arquitectura-v2.excalidraw) (abrir en [excalidraw.com](https://excalidraw.com) → *Open*). Reemplaza a la [arquitectura v1](arquitectura-etl-v1.md), que se conserva como historia.
 
 **Propuesta:** una web con login de prueba donde un usuario elige el país y sube juntos todos los archivos de un período. Un backend en FastAPI los valida (fase A), corre el motor de valorización (fase B) y guarda en PostgreSQL los archivos crudos, el registro de la corrida y los resultados. Power BI lee los resultados.

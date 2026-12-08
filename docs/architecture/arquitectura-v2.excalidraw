@@ -600,8 +600,8 @@
     {
       "id": "store",
       "type": "rectangle",
-      "x": 400,
-      "y": 470,
+      "x": 400.45731616238,
+      "y": 469.67222605985046,
       "width": 320,
       "height": 130,
       "angle": 0,
@@ -618,11 +618,11 @@
         "type": 3
       },
       "seed": 1599435268,
-      "version": 2,
-      "versionNonce": 1239397691,
+      "version": 6,
+      "versionNonce": 1739565896,
       "isDeleted": false,
       "boundElements": [],
-      "updated": 1796261940132,
+      "updated": 1796331929734,
       "link": null,
       "locked": false,
       "index": "aH"

@@ -1,6 +1,6 @@
 # Preguntas abiertas
 
-Actualizado: 3 de diciembre de 2026 · Reúne las preguntas pendientes de [diccionario-y-perfilado.md](datos/diccionario-y-perfilado.md#7-preguntas-para-los-stakeholders), [analisis-exploratorio.md](datos/analisis-exploratorio.md#11-preguntas-para-los-stakeholders), el [análisis de la reunión del 2 de diciembre](reuniones/2026-12-02-analisis-reunion.md#5-preguntas-para-la-próxima-reunión) y las decisiones abiertas de la [arquitectura v2](architecture/arquitectura-v2.md). Esos documentos se conservan como estaban; este es el que se mantiene al día.
+Actualizado: 8 de diciembre de 2026 · Reúne las preguntas pendientes de [diccionario-y-perfilado.md](datos/diccionario-y-perfilado.md#7-preguntas-para-los-stakeholders), [analisis-exploratorio.md](datos/analisis-exploratorio.md#11-preguntas-para-los-stakeholders), el [análisis de la reunión del 2 de diciembre](reuniones/2026-12-02-analisis-reunion.md#5-preguntas-para-la-próxima-reunión) y las decisiones abiertas de la [arquitectura v3](architecture/arquitectura-v3.md). Esos documentos se conservan como estaban; este es el que se mantiene al día.
 
 **Para quién:** **M** = Megalabs, **L** = leads del equipo. **Bloquea** indica qué parte del trabajo frena mientras no haya respuesta.
 
@@ -50,10 +50,12 @@ Actualizado: 3 de diciembre de 2026 · Reúne las preguntas pendientes de [dicci
 
 | # | Pregunta | Para | Bloquea | Contexto |
 | --- | --- | --- | --- | --- |
-| 28 | Si Megalabs reenvía meses corregidos dentro de un rango ya cargado, ¿se recalculan los cierres anteriores? | L, M | Reemplazo de corridas | Hoy el reemplazo es por país + período exacto |
-| 29 | ¿Cuántos cierres anteriores guardamos en `raw`? | L | Tamaño de la base | Unos 14 millones de filas por corrida |
+| 28 | Al corregir un mes ya cargado, ¿los cálculos afectados se recalculan solos o solo se marcan como desactualizados? | L, M | Reemplazo de imports | Propuesta: marcarlos y que el usuario lance el recálculo. [Arquitectura v3, sección 6](architecture/arquitectura-v3.md#6-duplicados-y-correcciones) |
+| 29 | ¿Cuántos meses guardamos en `monthly`? | L | Tamaño de la base | Unas 580.000 filas de recetas por mes y país |
 | 30 | ¿Dónde corre la solución durante el reto (local, servidor de la UCU, nube)? | L | Despliegue | |
 | 31 | **A discutir con los leads:** para probar el producto parecido a la versión final, ¿dividimos todos los archivos de ejemplo mes a mes y simulamos corridas sucesivas? Propuesta: corrida inicial con una ventana corta (p. ej. `202411`–`202510`, ya da un MAT) y luego un mes más por corrida hasta `202610`. Incluir casos de borde: mismo conjunto repetido (rechazo por hash), mismo país y período con otros archivos (reemplazo), formato roto (falla la fase A) y período salteado o distinto entre archivos | L | Pruebas del flujo de corridas y diseño de la carga de archivos | **Impacta el upload:** si cada entrega es solo el mes nuevo, los archivos son mucho más chicos (`recetas.parquet` son ~14 M filas por 24 meses) y podría no hacer falta carga multipart ni por partes; con ventana de 24 meses sí habría que considerarla. También cambia el tamaño de cada corrida en `raw` (ver #29). Depende de qué trae cada entrega mensual: ventana deslizante de 24 meses (`202411`–`202610`, luego `202412`–`202611`, como en [arquitectura v2](architecture/arquitectura-v2.md)) o solo el mes nuevo. Con 24 meses no se puede simular una ventana de 24 meses que se desplace, y el año contra año real necesita 36 (ver #11, #28). [Análisis de la reunión](reuniones/2026-12-02-analisis-reunion.md) |
+| 32 | ¿Qué ventanas además de 12 meses son confiables? | L, M | Ventana editable en el form | Falta comparar 3, 6 y 12 meses con los datos |
+| 33 | Si falta un mes de la ventana, ¿se bloquea el cálculo o se calcula marcado como parcial? | L, M | Cálculo | Propuesta: bloquear |
 
 ## Resueltas
 
@@ -65,4 +67,4 @@ Actualizado: 3 de diciembre de 2026 · Reúne las preguntas pendientes de [dicci
 | ¿Factor de expansión y cajas por receta en la fase 1? | No | Reunión del 2 de diciembre |
 | ¿Web de carga, endpoint o carpeta compartida? | Web de carga con un form que sube todos los archivos | Decisión del equipo, [arquitectura v2](architecture/arquitectura-v2.md) |
 | ¿De dónde sale el país? | Selector en la web; ningún archivo lo trae | Decisión del equipo |
-| ¿Qué pasa si se carga dos veces el mismo período? | Mismo conjunto de archivos: se rechaza. Mismo país y período con otros archivos: reemplaza | Decisión del equipo |
+| ¿Qué pasa si se carga dos veces el mismo período? | Mismo conjunto de archivos: se rechaza. Mismo país y mes con otros archivos: reemplaza (la v3 propone pedir confirmación) | Decisión del equipo |
