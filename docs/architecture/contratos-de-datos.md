@@ -44,7 +44,7 @@ Además del archivo, el form envía `pais` (código elegido en el selector, vali
 **Campos que se esperan y que los datos de ejemplo no traen.** Se agregan al contrato cuando Megalabs los confirme ([preguntas abiertas](../preguntas-abiertas.md)):
 
 - Clase de cuarto nivel (en recetas/marcas y en IQVIA) y tipo de laboratorio (en marcas o en un maestro de laboratorios), para el precio por segmento.
-- Tipos de cambio por país y mes, si envían moneda local.
+- Tipos de cambio por país y mes: no en el piloto (México, en pesos, sin conversión; Megalabs, 9 de diciembre). Solo si se suman países.
 - Relación visitador × médico, para el potencial por cartera.
 - País, si algún archivo real lo trae: en ese caso se valida contra el selector (regla A7).
 
@@ -107,5 +107,7 @@ Solo contienen corridas vigentes. Todas llevan `pais`, `periodo_cierre` (el `per
 | `control_calidad` | corrida × chequeo | `chequeo`, `valor`, `umbral`, `estado` (ok / advertencia), `detalle`. Incluye el cierre del valor contra la venta |
 
 **Medidas para Power BI.** `valor_actual`, `valor_potencial`, `brecha`, `recetas_mercado` y `recetas_megalabs` se pueden sumar por médico, zona, cartera o país. El share no se suma: Power BI lo recalcula como `Σ recetas_megalabs ÷ Σ recetas_mercado` en cada nivel. El segmento solo tiene sentido en el grano médico × mercado.
+
+**Cuidado al sumar entre mercados (Megalabs, 9 de diciembre).** El mercado es otro corte de la misma receta, no recetas adicionales. Si una marca del médico está en dos mercados, sus recetas y su valor aparecen en ambas filas de `valorizacion_medico`; sumar esas filas por médico las cuenta dos veces. Los totales por médico, cartera o país deben salir del grano marca o familia sin repetir el corte, o la medida de Power BI debe limitarse a un mercado. Por definir al diseñar la tabla ([pregunta 35](../preguntas-abiertas.md)).
 
 **Abierto:** si Megalabs mantiene su propio share como oficial, `share_suavizado` y `segmento` pueden quedar solo como insumo del potencial ([preguntas abiertas](../preguntas-abiertas.md)).

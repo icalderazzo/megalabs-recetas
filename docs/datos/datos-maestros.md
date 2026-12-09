@@ -26,7 +26,7 @@ Los maestros de negocio (médicos, marcas, mercados, marcas propias) **llegan en
 | Clase de cuarto nivel | Pendiente de Megalabs | Por definir | | Solo el método por segmento |
 | Parámetros del motor | Equipo | Archivo de configuración | copia en `app` con cada cálculo | Sí, como configuración |
 | Método de precio | Abierto | Parámetro del cálculo | columna `metodo` en `results` | No |
-| Tipos de cambio | Pendiente de Megalabs | Archivo, si lo envían | | No en un país con una moneda |
+| Tipos de cambio | Fuera del piloto: México, en pesos, sin conversión | Archivo, si lo envían (multipaís) | | No |
 | Visitador × médico | Pendiente (¿CRM?) | Archivo, si lo envían | | No; sí el potencial por cartera |
 
 ## Lo que se carga a mano (seed)
@@ -42,7 +42,7 @@ Un script versionado e idempotente (se puede correr dos veces sin duplicar). Las
 
 Los nombres de tabla y columna son orientativos. En el MVP no hace falta una pantalla para administrar estos datos.
 
-La moneda queda opcional: los datos de ejemplo no la traen y falta saber si Megalabs envía moneda local o USD.
+La moneda queda opcional: los datos de ejemplo no la traen. Megalabs confirmó el 9 de diciembre que el piloto viene en pesos mexicanos y no se convierte; la tasa "especial" a USD queda para cuando haya varios países ([pregunta 12](../preguntas-abiertas.md)).
 
 Los datos de ejemplo no dicen de qué país son. Para probar hay que asignarles uno en el form; usar `MX` no significa que sean de México.
 
@@ -95,7 +95,7 @@ Las 42 familias que aparecen en ventas o IQVIA sin marca en el puente **no se co
 ## Lo que no es una tabla maestra
 
 - **Familias y laboratorios.** Solo hay códigos, sin atributos. Una tabla propia no agrega nada hoy; se derivan de los archivos. Laboratorios tendrá sentido si llega el tipo de laboratorio (hoy son 339 códigos).
-- **Mercado de una marca.** No es un atributo del maestro: viene en cada receta, y una marca puede estar en varios mercados.
+- **Mercado de una marca.** No es un atributo del maestro: viene en cada receta, y una marca puede estar en varios mercados. Eso no son recetas distintas: el mercado es otro corte de la misma receta, y no se suman recetas entre mercados (Megalabs, 9 de diciembre).
 - **Parámetros del motor** (ventana, share objetivo, umbral de credibilidad, mínimo de recetas). Viven en un archivo versionado y se copian en cada cálculo para poder reproducirlo. Pasan a ser tabla solo si se decide editarlos desde la web ([pregunta 9](../preguntas-abiertas.md)).
 - **Método de precio.** Sigue abierto. Es un parámetro y cada fila de resultado lleva `metodo`.
 - **Mapeo de columnas** de los archivos. Es configuración versionada, no datos de la base.

@@ -1,6 +1,6 @@
 # Preguntas abiertas
 
-Actualizado: 8 de diciembre de 2026 · Reúne las preguntas pendientes de [diccionario-y-perfilado.md](datos/diccionario-y-perfilado.md#7-preguntas-para-los-stakeholders), [analisis-exploratorio.md](datos/analisis-exploratorio.md#11-preguntas-para-los-stakeholders), el [análisis de la reunión del 2 de diciembre](reuniones/2026-12-02-analisis-reunion.md#5-preguntas-para-la-próxima-reunión) y las decisiones abiertas de la [arquitectura v3](architecture/arquitectura-v3.md). Esos documentos se conservan como estaban; este es el que se mantiene al día.
+Actualizado: 9 de diciembre de 2026 (con las [respuestas del cliente](reuniones/2026-12-09-respuestas-cliente.md)) · Reúne las preguntas pendientes de [diccionario-y-perfilado.md](datos/diccionario-y-perfilado.md#7-preguntas-para-los-stakeholders), [analisis-exploratorio.md](datos/analisis-exploratorio.md#11-preguntas-para-los-stakeholders), el [análisis de la reunión del 2 de diciembre](reuniones/2026-12-02-analisis-reunion.md#5-preguntas-para-la-próxima-reunión) y las decisiones abiertas de la [arquitectura v3](architecture/arquitectura-v3.md). Esos documentos se conservan como estaban; este es el que se mantiene al día.
 
 **Para quién:** **M** = Megalabs, **L** = leads del equipo. **Bloquea** indica qué parte del trabajo frena mientras no haya respuesta.
 
@@ -8,7 +8,7 @@ Actualizado: 8 de diciembre de 2026 · Reúne las preguntas pendientes de [dicci
 
 | # | Pregunta | Para | Bloquea | Contexto |
 | --- | --- | --- | --- | --- |
-| 1 | ¿Usamos precio por unidad (su propuesta) o valor por receta MAT × índice de precio del mes? | M, L | Resultado final del motor | Con precio por unidad, el valor no cierra contra la venta y crece cuando crece la muestra. [Análisis de la reunión, sección 3](reuniones/2026-12-02-analisis-reunion.md#3-propuesta-de-precio-clase-de-cuarto-nivel--tipo-de-laboratorio) |
+| 1 | ¿Usamos precio por unidad (su propuesta) o valor por receta MAT × índice de precio del mes? | M, L | Resultado final del motor | El 9 de diciembre pidieron usar el precio del mes de la receta (y el mes anterior si falta): ver #34. Con precio por unidad, el valor no cierra contra la venta y crece cuando crece la muestra. [Análisis de la reunión, sección 3](reuniones/2026-12-02-analisis-reunion.md#3-propuesta-de-precio-clase-de-cuarto-nivel--tipo-de-laboratorio) |
 | 2 | ¿La "clase de cuarto nivel" es la ATC4? ¿Viene con el mismo código en Close-Up y en IQVIA? | M | Precio por segmento | Los datos de ejemplo no la traen |
 | 3 | ¿Qué relación hay entre la clase de cuarto nivel y los mercados de los archivos? ¿Un mercado agrupa varias clases? | M | Precio por segmento | |
 | 4 | ¿Dónde está la clasificación de laboratorios (multinacional, local, regional)? ¿Qué es exactamente "Galaxia"? | M | Precio por segmento | Los datos de ejemplo solo traen `laboratorio_id` |
@@ -22,16 +22,14 @@ Actualizado: 8 de diciembre de 2026 · Reúne las preguntas pendientes de [dicci
 
 | # | Pregunta | Para | Bloquea | Contexto |
 | --- | --- | --- | --- | --- |
-| 10 | ¿De qué país son los datos de ejemplo? | M | Calibración del piloto (México) | Ningún archivo trae país |
+| 10 | ¿Los datos de ejemplo son de México? | M | Calibración del piloto | Ningún archivo trae país. El 9 de diciembre dijeron que los valores están en pesos mexicanos, así que probablemente sí; falta confirmarlo |
 | 11 | ¿Pueden enviar 36 meses en lugar de 24? | M | Comparación año contra año | Con 24 meses hay un solo punto MAT contra MAT anterior |
-| 12 | ¿Moneda local más tasa por país y mes, o USD con el ajuste aplicado? | M | Multipaís, contrato | Con la tasa se puede separar el efecto cambiario |
-| 13 | ¿El factor de escala es el mismo para ventas e IQVIA, y para todos los mercados y meses? | M | Validación cruzada con IQVIA | |
+| 12 | ¿Existe la tasa "especial" de moneda local a USD? ¿Llega como archivo por país y mes, o es un valor fijo? | M | Multipaís, contrato | Piloto resuelto: pesos mexicanos, sin conversión. Con la tasa se puede separar el efecto cambiario. El 9 de diciembre preguntaron "¿qué sería?": hay que explicarles |
 | 14 | ¿`iqvia_mercados.importe_propias` reparte la venta de cada familia según sus recetas? | M | — | Reconstruido así cierra al 100,2% |
 | 15 | ¿Cómo valorizamos las recetas de los 16 mercados sin IQVIA (20% del volumen)? | M | Valor de la competencia | Propuesta: valor por receta de Megalabs en ese mercado |
 | 16 | ¿Qué son las 36 familias con venta y sin recetas: OTC, institucional, discontinuadas? | M | — | 2,4% del importe |
-| 17 | ¿Qué tratamiento quieren para las ventas negativas? | M | Regla de valor por receta | Existen: 341 filas. Propuesta: venta neta MAT y "sin venta vigente" |
+| 17 | ¿Qué tratamiento quieren para las ventas negativas? | M | Regla de valor por receta | Existen: 341 filas. Propuesta: venta neta MAT y "sin venta vigente". El 9 de diciembre pidieron que ningún dato erróneo distorsione el precio |
 | 18 | Las familias que dejaron de vender pero siguen recibiendo recetas (p. ej. `FAM_120`, `FAM_031`), ¿son discontinuadas o transferidas? ¿Su receta vale cero o el valor del mercado? | M | Regla de valor por receta | |
-| 19 | ¿El mercado de una receta es fijo por marca, o una marca puede caer en mercados distintos según la indicación? | M | — | 125 marcas están en 2 o 3 mercados |
 | 20 | ¿La venta interna es *sell-in* (facturación a distribuidores)? | M | Camino 3 (regresión) | Explicaría la caída de diciembre |
 | 21 | Entre ventanas MAT, la venta interna crece 19% y la de IQVIA cae 9%. ¿Qué cambió? | M | Validación cruzada | |
 | 22 | ¿La muestra de Close-Up se amplió en 2026? | M | Lectura de tendencias | Médicos auditados +6,6%; salto entre `202510` y `202511` |
@@ -57,6 +55,10 @@ Actualizado: 8 de diciembre de 2026 · Reúne las preguntas pendientes de [dicci
 | 32 | ¿Qué ventanas además de 12 meses son confiables? | L, M | Ventana editable en el form | Falta comparar 3, 6 y 12 meses con los datos |
 | 33 | Si falta un mes de la ventana, ¿se bloquea el cálculo o se calcula marcado como parcial? | L, M | Cálculo | Propuesta: bloquear |
 
+| 34 | Precio del mes de la receta: ¿por familia o por segmento (clase × tipo de laboratorio)? Si el mes no tiene dato se usa el anterior: ¿hasta cuántos meses hacia atrás, y se marca la fila? | M, L | Resultado final del motor | Pedido de Megalabs del 9 de diciembre. Ver [respuestas del cliente, 2.6](reuniones/2026-12-09-respuestas-cliente.md#26-precio-del-mes-de-la-receta-pregunta-6) |
+| 35 | Recetas de una marca en varios mercados (misma receta, cortes distintos): ¿Close-Up trae un total sin duplicar por médico, marca y período? | M | Total de recetas por médico y familia | Hay que evitar sumar recetas entre mercados. Verificado: afecta hasta 0,4% de las recetas, casi todo en `MERC_046` y `MERC_070`. Solo el 41,8% de los casos tiene recetas iguales en ambos mercados, así que el corte parece parcial. Preguntar qué relación hay entre esos dos mercados |
+| 36 | ¿El archivo de ejemplo tiene los importes reales o escalados? | M | Calibración, validación contra IQVIA | Confirmaron que las tres fuentes de venta comparten moneda y escala |
+
 ## Resueltas
 
 | Pregunta | Respuesta | Fuente |
@@ -67,4 +69,8 @@ Actualizado: 8 de diciembre de 2026 · Reúne las preguntas pendientes de [dicci
 | ¿Factor de expansión y cajas por receta en la fase 1? | No | Reunión del 2 de diciembre |
 | ¿Web de carga, endpoint o carpeta compartida? | Web de carga con un form que sube todos los archivos | Decisión del equipo, [arquitectura v2](architecture/arquitectura-v2.md) |
 | ¿De dónde sale el país? | Selector en la web; ningún archivo lo trae | Decisión del equipo |
+| ¿Las recetas son prescripciones o compras? | Asumir que todas terminaron en venta. No hay filtro ni factor de conversión | Respuesta del 9 de diciembre |
+| ¿Una marca en varios mercados son recetas distintas? | No: el mercado es otro corte de la misma receta. No se suman recetas entre mercados | Respuesta del 9 de diciembre |
+| ¿Moneda y escala de los archivos de venta? | Pesos mexicanos, sin conversión. `ventas.csv`, `iqvia_propias.csv` e `iqvia_mercados.csv` comparten moneda y escala (pesos y unidades) | Respuesta del 9 de diciembre |
+| ¿Umbral mínimo de venta para valorizar? | No: si hay venta, se considera. La credibilidad (200 recetas) no excluye, solo acerca a la referencia | Respuesta del 9 de diciembre |
 | ¿Qué pasa si se carga dos veces el mismo período? | Mismo conjunto de archivos: se rechaza. Mismo país y mes con otros archivos: reemplaza (la v3 propone pedir confirmación) | Decisión del equipo |

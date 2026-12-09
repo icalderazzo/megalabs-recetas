@@ -15,7 +15,7 @@ Documentos de referencia:
 | `docs/datos/datos-maestros.md` | Datos maestros y qué se carga a mano |
 | `docs/preguntas-abiertas.md` | Decisiones pendientes con Megalabs y los leads. Consultar antes de asumir |
 | `docs/datos/diccionario-y-perfilado.md`, `docs/datos/analisis-exploratorio.md` | Datos de ejemplo y reglas de método propuestas |
-| `docs/reuniones/` | Análisis de las reuniones con el cliente |
+| `docs/reuniones/` | Análisis de las reuniones y respuestas del cliente (2 y 9 de diciembre) |
 | `docs/architecture/arquitectura-v2.md`, `arquitectura-etl-v1.md` | Reemplazadas: solo historia. No usarlas como diseño |
 
 No borrar documentos viejos: cuando quedan obsoletos, se les agrega un aviso y se crea uno nuevo.
@@ -38,7 +38,8 @@ Arquitectura v3 (ver el documento para el detalle):
 - **Valorizar todas las prescripciones con un criterio general y sostenible.** **Prohibido** el ajuste manual producto por producto (sin tablas de excepciones hardcodeadas).
 - **ROI de auspicios a congresos: FUERA de alcance** (el docx lo describe, pero no se implementa). Solo un placeholder en `docs/roadmap.md`.
 - Reunión del 2 de diciembre de 2026: piloto en México (~20 usuarios); roles corporativo y por país; recetas institucionales excluidas; **sin factor de expansión ni cajas por receta** en la fase 1; los archivos llegan validados por el pipeline de Megalabs (no repetir la sanitización); los nombres de columnas de los datos de ejemplo no son los de origen (mapeo configurable).
-- **Abierto, no fijar en código:** método de precio (precio por unidad por clase de cuarto nivel × tipo de laboratorio, como propuso Megalabs, o valor por receta MAT × índice de precio mensual); parámetros editables en el form; share propio vs el de Megalabs. Hacer que el método sea un parámetro y que cada fila de resultado lleve `metodo`.
+- Respuestas del 9 de diciembre ([detalle](docs/reuniones/2026-12-09-respuestas-cliente.md)): sin umbral mínimo de venta (si hay venta, se valoriza; la credibilidad de 200 recetas no excluye); Megalabs pide el precio **del mes de la receta**, y el del mes inmediato anterior si falta.
+- **Abierto, no fijar en código:** método de precio (precio por unidad por clase de cuarto nivel × tipo de laboratorio, como propuso Megalabs, o valor por receta MAT × índice de precio mensual; el pedido del 9 de diciembre apunta a un precio mensual con arrastre del mes anterior); parámetros editables en el form; share propio vs el de Megalabs. Hacer que el método sea un parámetro y que cada fila de resultado lleve `metodo`.
 
 ## Fuentes de datos
 
@@ -51,9 +52,11 @@ Datos de ejemplo (`mock-data/`, versionados: son de prueba, no confidenciales):
 | `ventas.csv` | familia × período × canal (privado/institucional) |
 | `iqvia_propias.csv`, `iqvia_mercados.csv` | venta IQVIA por familia propia y por mercado |
 
-- Un solo país, 24 meses (`202411`–`202610`), sin columna país ni moneda. Importes y unidades escalados: usar siempre métricas relativas.
+- Un solo país, 24 meses (`202411`–`202610`), sin columna país ni moneda. Megalabs confirmó (9 de diciembre) que los valores están en **pesos mexicanos**, sin conversión a USD, y que las tres fuentes de venta (`ventas.csv`, `iqvia_propias.csv`, `iqvia_mercados.csv`) comparten moneda y escala (pesos y unidades). Falta confirmar si el archivo de ejemplo viene escalado: hasta entonces, preferir métricas relativas.
 - Close-Up es una **muestra** cuya composición cambia por país y mes: comparar shares, no volúmenes.
-- Pendientes: CRM (campos y clave), QUBIA, clase de cuarto nivel y tipo de laboratorio, tipos de cambio, relación visitador × médico.
+- Pendientes: CRM (campos y clave), QUBIA, clase de cuarto nivel y tipo de laboratorio, relación visitador × médico. La tasa "especial" a USD solo importa al sumar países (fuera del piloto).
+- **Receta = venta** (supuesto de Megalabs): no hay filtro ni factor de conversión de receta a compra.
+- **Mercado = corte de la misma receta**, no recetas adicionales. Una marca en varios mercados (125 en los datos de ejemplo) no se suma entre mercados: cuidar de no contar dos veces recetas ni valor al totalizar por médico, familia o país. En los datos de ejemplo el efecto es de hasta 0,4% de las recetas (concentrado en `MERC_046` y `MERC_070`).
 
 Los datos **reales** son confidenciales: no se suben al repositorio ni se publican. Los reportes muestran valores agregados o enmascarados.
 
